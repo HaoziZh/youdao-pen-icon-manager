@@ -1,0 +1,55 @@
+#!/bin/sh
+# penicon — 有道词典笔 P5 桌面图标开关
+# 桌面(8080222437664451) 只认 packages.json 里 props.addDesktop 的对象形式；
+# PStore 1.2.4 在 P5.1(Almond) 上无法解析平台键，"显示"动作写不进注册表。
+REG=/userdisk/miniapp/data/mini_app/pkg/packages.json
+AWK=/userdisk/bin/penicon.awk
+
+usage() {
+  echo "用法:"
+  echo "  penicon list                列出应用与桌面状态"
+  echo "  penicon hide <appid|名称>    从桌面隐藏"
+  echo "  penicon show <appid|名称>    恢复到桌面"
+  echo "  penicon restart             重启桌面宿主"
+  echo
+  echo "改动后默认自动重启 miniapp 宿主(约 12 秒),桌面才会重新读注册表。"
+  echo "连续改多项、最后统一生效: PENICON_KEEP=1 penicon hide X ... 改完再 penicon restart。"
+  exit 1
+}
+
+[ -f "$AWK" ] || { echo "缺少 $AWK"; exit 1; }
+
+case "$1" in
+  list)
+    awk -v mode=list -f "$AWK" "$REG"
+    ;;
+  restart)
+    echo "重启宿主..."
+    kill -9 $(pidof miniapp) 2>/dev/null
+    exit 0
+    ;;
+  hide|show)
+    [ -z "$2" ] && usage
+    val=false; [ "$1" = "show" ] && val=true
+    cp -f "$REG" "$REG.penicon-bak"
+    awk -v mode=set -v want="$2" -v val="$val" -f "$AWK" "$REG" > "$REG.penicon-tmp" || { echo "改写失败"; exit 1; }
+    if [ ! -s "$REG.penicon-tmp" ]; then echo "改写失败: 输出为空"; exit 1; fi
+    # 只认第一个匹配到的应用，多处匹配时报错退出
+    cnt=$(awk -v mode=count -v want="$2" -f "$AWK" "$REG")
+    if [ "$cnt" = "0" ]; then echo "没找到应用: $want"; rm -f "$REG.penicon-tmp"; exit 1; fi
+    if [ "$cnt" != "1" ]; then echo "匹配到 $cnt 个应用,请改用 appid"; rm -f "$REG.penicon-tmp"; exit 1; fi
+    cat "$REG.penicon-tmp" > "$REG"
+    rm -f "$REG.penicon-tmp"
+    echo "已写入: $2 -> 桌面$([ "$val" = true ] && echo 显示 || echo 隐藏)"
+    if [ "$PENICON_KEEP" = "1" ]; then
+      echo "(未重启,等统一生效)"
+      exit 0
+    fi
+    echo "重启宿主..."
+    kill -9 $(pidof miniapp) 2>/dev/null
+    exit 0
+    ;;
+  *)
+    usage
+    ;;
+esac

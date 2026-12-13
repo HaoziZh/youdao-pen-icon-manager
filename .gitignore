@@ -1,0 +1,7 @@
+node_modules/
+.falcon_/
+.falcon_tmp/
+payload/
+*.amr
+*.log
+.DS_Store

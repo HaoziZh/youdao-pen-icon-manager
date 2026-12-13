@@ -1,0 +1,29 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      falcon-ui:
+        specifier: ^2.0.2
+        version: 2.0.2
+
+packages:
+
+  bindingx-parser@0.0.3:
+    resolution: {integrity: sha512-HPRn/9B+EN9C0zh2uhUTMGiBsQ12JcLoDB4xWnVloeRR4s+Cdd2gLAfhgrG10fqyxypMx/INVTotYchSpqXnnw==}
+
+  falcon-ui@2.0.2:
+    resolution: {integrity: sha512-/MuwxFWZ3G4pN+86NcfYIaf+JdCxT4G8Q2/qUq3VZIyyqq8X3tUtr5aZB4RLfjoIdgeprGatRJUoDS47jewpUw==}
+
+snapshots:
+
+  bindingx-parser@0.0.3: {}
+
+  falcon-ui@2.0.2:
+    dependencies:
+      bindingx-parser: 0.0.3
